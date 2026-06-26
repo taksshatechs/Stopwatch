@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #1a1a2e;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+  }
+  .display {
+    font-size: 56px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    background: #16213e;
+    padding: 24px 40px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    font-variant-numeric: tabular-nums;
+  }
+  .controls { display: flex; gap: 12px; }
+  button {
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    color: #fff;
+  }
+  #startStop { background: #0f9d58; }
+  #startStop:hover { background: #0c8048; }
+  #startStop.running { background: #e94560; }
+  #startStop.running:hover { background: #c5374f; }
+  #lap { background: #4361ee; }
+  #lap:hover { background: #3651c9; }
+  #reset { background: #555; }
+  #reset:hover { background: #444; }
+  .laps {
+    margin-top: 24px;
+    width: 280px;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .laps div {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 10px;
+    font-size: 14px;
+    color: #ccc;
+    border-bottom: 1px solid #2a2a44;
+  }
+</style>
+</head>
+<body>
+  <div class="display" id="display">00:00.00</div>
+  <div class="controls">
+    <button id="startStop" onclick="toggle()">Start</button>
+    <button id="lap" onclick="recordLap()">Lap</button>
+    <button id="reset" onclick="reset()">Reset</button>
+  </div>
+  <div class="laps" id="laps"></div>
+
+  <script>
+    let startTime = 0;
+    let elapsed = 0;
+    let timerInterval = null;
+    let running = false;
+    let lapCount = 0;
+
+    const display = document.getElementById('display');
+    const startStopBtn = document.getElementById('startStop');
+    const lapsEl = document.getElementById('laps');
+
+    function format(ms) {
+      const minutes = Math.floor(ms / 60000);
+      const seconds = Math.floor((ms % 60000) / 1000);
+      const centis = Math.floor((ms % 1000) / 10);
+      return `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}.${String(centis).padStart(2,'0')}`;
+    }
+
+    function tick() {
+      elapsed = Date.now() - startTime;
+      display.textContent = format(elapsed);
+    }
+
+    function toggle() {
+      if (running) {
+        clearInterval(timerInterval);
+        startStopBtn.textContent = 'Start';
+        startStopBtn.classList.remove('running');
+      } else {
+        startTime = Date.now() - elapsed;
+        timerInterval = setInterval(tick, 10);
+        startStopBtn.textContent = 'Stop';
+        startStopBtn.classList.add('running');
+      }
+      running = !running;
+    }
+
+    function recordLap() {
+      if (!running) return;
+      lapCount++;
+      const div = document.createElement('div');
+      div.innerHTML = `<span>Lap ${lapCount}</span><span>${format(elapsed)}</span>`;
+      lapsEl.prepend(div);
+    }
+
+    function reset() {
+      clearInterval(timerInterval);
+      running = false;
+      elapsed = 0;
+      lapCount = 0;
+      display.textContent = '00:00.00';
+      startStopBtn.textContent = 'Start';
+      startStopBtn.classList.remove('running');
+      lapsEl.innerHTML = '';
+    }
+  </script>
+</body>
+</html>
